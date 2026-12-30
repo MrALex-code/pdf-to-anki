@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pdf-to-anki"
+version = "0.1.0"
+description = "Transforme des PDF de cours en fiches Anki ou Markdown."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+dependencies = ["PyMuPDF>=1.24,<2"]
+
+[project.scripts]
+pdf-to-anki = "pdf_to_anki.cli:main"
+
+[tool.setuptools]
+packages = ["pdf_to_anki"]
+
+[tool.setuptools.package-dir]
+pdf_to_anki = "src"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -15,7 +15,10 @@ Obsidian et Notion (Markdown).
 - Export CSV UTF-8 séparé par `;`, et export Markdown structuré.
 
 > Les heuristiques produisent des brouillons de révision : relisez les cartes
-> avant de les utiliser, surtout avec des PDF complexes ou numérisés. Les PDF
+> avant de les utiliser, surtout avec des PDF complexes ou numérisés. En mode Ollama, les réponses
+restent des brouillons à vérifier ; le client se connecte uniquement au serveur
+local, sans proxy ni redirection, avec une limite de réponse de 8 Mio par
+section. Les PDF
 > constitués uniquement d'images nécessitent une reconnaissance OCR préalable.
 
 ## Installation
@@ -53,9 +56,33 @@ ollama pull llama3.2
 pdf-to-anki cours.pdf --ollama llama3.2 --format both
 ```
 
-Le format par défaut est `anki`. L'import Anki utilise les champs `Front` et
-`Back`; sélectionnez `;` comme séparateur si Anki ne le détecte pas
-automatiquement.
+Le format par défaut est `anki`. Avec Anki 2.1.54 ou plus récent, les directives
+d'import du CSV indiquent automatiquement les champs `Front` et `Back`, le
+séparateur `;` et le mode texte sans HTML. Vérifiez le mappage des deux champs
+avant d'importer. Les contenus Markdown neutralisent le HTML brut et les
+délimiteurs usuels de liens/embeds ; cela ne constitue pas un sandbox pour
+les extensions tierces. N'ouvrez pas directement un CSV d'origine non fiable
+dans un tableur.
+
+### Importer plusieurs cours sans écraser ses anciennes fiches
+
+Dans Anki, créez un paquet distinct pour chaque cours (ou document), choisissez
+un type de note à deux champs et vérifiez que le recto et le verso correspondent
+à `Front` et `Back`. Dans les options d’import :
+
+- Pour la portée de correspondance, choisissez **type de note et paquet**,
+  plutôt que le type de note seul.
+- Pour les notes existantes, choisissez **préserver / ignorer** par défaut,
+  et ne sélectionnez la mise à jour que si elle est intentionnelle.
+- Vérifiez l’aperçu et le nombre de fiches. Si des questions identiques dans
+  le même paquet ont des réponses différentes, distinguez les rectos avant
+  l’import ou choisissez de créer de nouvelles notes.
+
+Anki reconnaît les doublons en utilisant le premier champ : une question
+comme « Que faut-il retenir sur Introduction ? » peut donc être identique
+pour deux documents indépendants. Choisir seulement un paquet différent
+n’empêche pas nécessairement la modification d’une ancienne fiche.
+Voir le [manuel Anki sur les doublons](https://docs.ankiweb.net/manual/importing/text-files#duplicates-and-updating).
 
 ## Développement et tests
 
@@ -67,4 +94,6 @@ python -m pytest
 
 ## Licence
 
-Ce projet est distribué sous licence MIT. Voir [LICENSE](LICENSE).
+Le code de ce projet est distribué sous licence MIT. Voir [LICENSE](LICENSE).
+La dépendance [PyMuPDF](https://pypi.org/project/PyMuPDF/) possède sa propre
+licence (AGPL ou commerciale) ; vérifiez ses conditions selon votre usage.

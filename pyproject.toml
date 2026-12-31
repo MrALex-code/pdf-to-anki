@@ -9,7 +9,7 @@ description = "Transforme des PDF de cours en fiches Anki ou Markdown."
 readme = "README.md"
 requires-python = ">=3.10"
 license = {file = "LICENSE"}
-dependencies = ["PyMuPDF>=1.24,<2"]
+dependencies = ["PyMuPDF>=1.26.7,<2"]
 
 [project.scripts]
 pdf-to-anki = "pdf_to_anki.cli:main"

@@ -31,6 +31,11 @@ def _normalize_line(line: str) -> str:
     return _DIGITS.sub("#", _WHITESPACE.sub(" ", line).strip()).casefold()
 
 
+def _margin_indices(lines: list[str]) -> set[int]:
+    visible = [index for index, line in enumerate(lines) if line.strip()]
+    return set(visible[:3] + visible[-3:])
+
+
 def _repeated_margin_lines(pages: list[list[str]]) -> set[str]:
     """Find normalized lines repeated near the top or bottom of most pages."""
     if len(pages) < 2:
@@ -38,11 +43,7 @@ def _repeated_margin_lines(pages: list[list[str]]) -> set[str]:
 
     margin_counts: Counter[str] = Counter()
     for lines in pages:
-        visible = [line.strip() for line in lines if line.strip()]
-        for line in set(visible[:3] + visible[-3:]):
-            normalized = _normalize_line(line)
-            if normalized:
-                margin_counts[normalized] += 1
+        margin_counts.update({_normalize_line(lines[index]) for index in _margin_indices(lines)})
 
     threshold = max(2, math.ceil(len(pages) * 0.6))
     return {line for line, count in margin_counts.items() if count >= threshold}
@@ -94,7 +95,7 @@ def _make_sections(pages: list[list[str]]) -> list[Section]:
                 if current_lines and current_lines[-1] != "":
                     current_lines.append("")
                 continue
-            if _is_heading(line):
+            if _is_heading(line) and (not has_heading or current_lines):
                 save_current()
                 current_title = line
                 current_lines = []
@@ -103,9 +104,15 @@ def _make_sections(pages: list[list[str]]) -> list[Section]:
             else:
                 current_lines.append(line)
 
-    save_current()
-    if not has_heading and sections:
-        sections = [Section("Document", "\n".join(s.text for s in sections), 1)]
+    if has_heading and not current_lines:
+        # A final heading candidate may actually be substantive text.
+        if sections:
+            previous = sections[-1]
+            sections[-1] = Section(previous.title, f"{previous.text}\n{current_title}", previous.page_number)
+        else:
+            sections.append(Section("Document", current_title, current_page))
+    else:
+        save_current()
     return sections
 
 
@@ -123,11 +130,12 @@ def extract_sections(pdf_path: str | Path) -> list[Section]:
     repeated = _repeated_margin_lines(raw_pages)
     cleaned_pages: list[list[str]] = []
     for lines in raw_pages:
+        margins = _margin_indices(lines)
         cleaned_pages.append(
             [
                 line
-                for line in lines
-                if not line.strip() or _normalize_line(line) not in repeated
+                for index, line in enumerate(lines)
+                if index not in margins or _normalize_line(line) not in repeated
             ]
         )
     return _make_sections(cleaned_pages)

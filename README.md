@@ -7,6 +7,7 @@ Cartéclat transforme localement le texte de vos PDF de cours en fiches de révi
 ## Fonctionnalités
 
 - Atelier graphique en français : choix du PDF, génération, aperçu modifiable, cartes à ignorer/supprimer et alertes de rectos identiques.
+- Brouillon JSON enregistré/restauré volontairement, sans le PDF original ni synchronisation.
 - Export depuis le navigateur, sans écrasement du PDF.
 
 - Extraction du texte avec PyMuPDF et suppression des en-têtes/pieds de page
@@ -51,7 +52,9 @@ Le navigateur s'ouvre automatiquement sur une adresse `http://127.0.0.1:PORT`, u
 3. Modifie les questions/réponses, ignore ou supprime celles qui ne conviennent pas. Les références indiquent seulement la page de début d'une section identifiable, pas la localisation exacte de chaque réponse.
 4. Export en CSV ou Markdown vers le dossier de téléchargement du navigateur. Les cartes ignorées ne sont pas incluses. Les rectos identiques ou champs vides doivent être corrigés avant export.
 
-Les fichiers PDF sont temporaires et supprimés après le traitement ; les cartes éditées restent en mémoire dans l'onglet (pas de sauvegarde automatique). Fermer/recharger la page perd les modifications non exportées. Limites de l'atelier : 20 Mio, 150 pages, 500 000 caractères extraits et 500 cartes ; une génération hors ligne est limitée à 35 secondes, Ollama à 180 secondes. Découpe les documents volumineux. Les PDF chiffrés ou uniquement constitués d'images doivent être déverrouillés ou traités par OCR au préalable. OCR intégré, traitement par lots, export APKG et installateur autonome ne font pas partie de cette version.
+Les fichiers PDF sont temporaires et supprimés après le traitement ; les cartes éditées restent en mémoire dans l'onglet (pas de sauvegarde automatique). Avant de fermer la page, clique sur **Enregistrer le brouillon** : le JSON (4 Mio maximum) contient les cartes éditées, les exclusions, la position et les références de section, mais pas le PDF original. Il est en clair : conserve-le dans un endroit privé. À la prochaine ouverture, sélectionne ce fichier dans **Reprendre un brouillon** sans régénérer les cartes. Aucune connexion ni stockage serveur n'est utilisé pour les brouillons.
+
+Limites de l'atelier : 20 Mio, 150 pages, 500 000 caractères après nettoyage, 4 000 000 caractères bruts avant nettoyage et 500 cartes ; une génération hors ligne est limitée à 35 secondes, Ollama à 180 secondes. Découpe les documents volumineux. Le traitement s'arrête dès que le texte qui ne peut pas être retiré comme marge dépasse le plafond nettoyé, sans supprimer de faits. Le plafond brut supplémentaire protège contre des PDF très répétitifs, même si leurs marges auraient été retirées. La commande CLI historique ne reçoit pas ce nouveau plafond brut. Les PDF chiffrés ou uniquement constitués d'images doivent être déverrouillés ou traités par OCR au préalable. OCR intégré, traitement par lots, export APKG et installateur autonome ne font pas partie de cette version.
 
 Pour exécuter sans installer le point d'entrée :
 

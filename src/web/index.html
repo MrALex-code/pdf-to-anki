@@ -18,7 +18,7 @@
       <div class="privacy"><strong>Tes cours restent chez toi.</strong><p>Traitement local · Sans compte.<br>Ollama facultatif.</p></div>
     </aside>
     <main id="main" tabindex="-1">
-      <header class="topline"><span>Cartéclat / Nouvel atelier</span><span class="status-pill">Atelier local</span></header>
+      <header class="topline"><span>Cartéclat / Nouvel atelier</span><div class="top-actions"><button id="save-draft" class="secondary" type="button" hidden>Enregistrer le brouillon ↓</button><span class="status-pill">Atelier local</span></div></header>
       <div class="hero"><p class="caps accent">Ton atelier de révision</p><h1>Du PDF au déclic.</h1><p>Transforme tes notes en cartes, vérifie-les, puis importe-les dans Anki.</p></div>
       <ol class="steps" aria-label="Étapes"><li data-step="import" aria-current="step"><span>1</span> PDF</li><li data-step="review"><span>2</span> Aperçu</li><li data-step="export"><span>3</span> Export</li></ol>
       <p id="status" role="status" class="notice" hidden></p><p id="error" role="alert" class="notice error" hidden></p>
@@ -28,6 +28,7 @@
             <div class="picker"><div class="document-icon" aria-hidden="true">PDF</div><strong>Choisis un fichier PDF</strong><p>20 Mio maximum · 150 pages</p><label for="pdf" class="sr-only">Choisir un fichier PDF</label><input id="pdf" type="file" accept="application/pdf,.pdf"></div>
             <p id="selected-file" class="file-name muted">Aucun document sélectionné.</p>
             <button type="button" class="primary" id="generate" disabled>Générer les cartes <span aria-hidden="true">→</span></button>
+            <div class="draft-picker"><h3>Reprendre un brouillon</h3><p class="muted">Rouvre tes cartes enregistrées (.json, 4 Mio max), sans retrouver le PDF.</p><label for="draft-file" class="sr-only">Choisir un brouillon Cartéclat</label><input id="draft-file" type="file" accept="application/json,.json"></div>
           </article>
           <article class="panel"><div class="panel-heading"><h2>Mode de génération</h2></div>
             <fieldset><legend class="sr-only">Choisir le mode de génération</legend><label class="mode"><input type="radio" name="mode" value="offline" checked><span><strong>Hors ligne</strong><small>Rapide, sans IA et sans connexion externe.</small></span></label><label class="mode"><input type="radio" name="mode" value="ollama"><span><strong>Ollama local</strong><small>Modèle déjà installé sur ton ordinateur.</small></span></label></fieldset>
@@ -55,7 +56,7 @@
           <p id="export-warning" class="notice error" hidden></p><div class="export-actions"><button id="download-anki" class="primary">Télécharger pour Anki (.csv) ↓</button><button id="download-md" class="secondary">Télécharger Markdown (.md) ↓</button></div><button data-screen="review" class="ghost">← Revenir aux cartes</button>
         </article><article class="panel"><h2>Importer dans Anki</h2><ol class="instructions"><li>Crée ou choisis un paquet propre à ce cours.</li><li>Importe le CSV et vérifie les champs recto et verso. L'export est en texte, sans HTML.</li><li>Pour les notes existantes, préfère les préserver et choisis la correspondance par type de note <strong>et paquet</strong>.</li></ol><div class="notice">Des rectos identiques peuvent écraser des cartes existantes selon le réglage choisi. Aucun import automatique n'est exécuté.</div></article></div>
       </section>
-      <footer>Cartéclat · Atelier de révision local. Le PDF temporaire est supprimé après traitement. <span>Les cartes restent dans cet onglet jusqu’à sa fermeture.</span></footer>
+      <footer>Cartéclat · Atelier de révision local. Le PDF temporaire est supprimé après traitement. <span>Enregistre un brouillon pour reprendre après fermeture.</span></footer>
     </main>
   </div>
 </body>

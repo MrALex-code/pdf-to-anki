@@ -1,5 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
+const MAX_DRAFT_BYTES = 4 * 1024 * 1024;
 const state = {token: null, file: null, cards: [], index: 0, pages: 0, mode: 'offline', name: '', busy: false, maxPdfBytes: 20 * 1024 * 1024};
 const mode = () => document.querySelector('input[name="mode"]:checked').value;
 const model = () => $('model').value.trim();
@@ -54,6 +55,8 @@ function renderCounts() {
   $('export-count').textContent = `${cards.length} carte(s) sélectionnée(s) · ${state.cards.length - cards.length} ignorée(s)`;
   for (const name of ['download-anki', 'download-md']) $(name).disabled = !!warning || state.busy;
   $('prepare-export').disabled = !state.cards.length || state.busy;
+  $('save-draft').hidden = !state.cards.length;
+  $('save-draft').disabled = state.busy;
 }
 function renderCard() {
   $('document-name').textContent = state.name;
@@ -86,6 +89,7 @@ function refreshImport() {
 function setBusy(value) {
   state.busy = value;
   $('pdf').disabled = value;
+  $('draft-file').disabled = value;
   document.querySelectorAll('input[name="mode"]').forEach(input => { input.disabled = value; });
   $('model').disabled = value;
   syncNavigation(document.querySelector('.screen:not([hidden])').id);
@@ -149,18 +153,66 @@ $('delete').addEventListener('click', () => {
   syncNavigation('review');
   if (!state.cards.length) $('empty-review').focus();
 });
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url; link.download = filename;
+  document.body.append(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function exactFields(value, fields) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+    && Object.keys(value).length === fields.length && fields.every(field => Object.hasOwn(value, field));
+}
+function draftText(value, limit) {
+  return typeof value === 'string' && !/[\u0000\uD800-\uDFFF]/u.test(value) && value.length <= limit * 2 && [...value].length <= limit;
+}
+function validDraft(value) {
+  const integer = (n, min, max) => Number.isInteger(n) && n >= min && n <= max;
+  return exactFields(value, ['format','version','name','pages','mode','index','cards'])
+    && value.format === 'carteclat-draft' && value.version === 1
+    && draftText(value.name, 500) && !!value.name.trim() && integer(value.pages, 1, 150)
+    && ['offline','ollama'].includes(value.mode) && Array.isArray(value.cards)
+    && integer(value.cards.length, 1, 500) && integer(value.index, 0, value.cards.length - 1)
+    && value.cards.every(card => exactFields(card, ['question','answer','section','page','skipped'])
+      && draftText(card.question, 4000) && draftText(card.answer, 20000) && draftText(card.section, 500)
+      && (card.page === null || integer(card.page, 1, value.pages)) && typeof card.skipped === 'boolean');
+}
+$('save-draft').addEventListener('click', () => {
+  if (state.busy || !state.cards.length) return;
+  const value = {format:'carteclat-draft', version:1, name:state.name, pages:state.pages, mode:state.mode, index:state.index,
+    cards:state.cards.map(({question,answer,section,page,skipped}) => ({question,answer,section,page,skipped}))};
+  if (!validDraft(value)) return message('Certaines données du brouillon sont invalides.',true);
+  const blob = new Blob([JSON.stringify(value)], {type:'application/json'});
+  if (blob.size > MAX_DRAFT_BYTES) return message('Le brouillon dépasse 4 Mio. Réduis le nombre de cartes.',true);
+  downloadBlob(blob, 'carteclat-brouillon.json');
+  message('Brouillon téléchargé. Il contient tes cartes en clair, sans PDF : conserve-le dans un endroit privé.');
+});
+$('draft-file').addEventListener('change', async event => {
+  const input = event.target, file = input.files[0];
+  if (!file || state.busy) return;
+  message(); setBusy(true);
+  try {
+    if (file.size > MAX_DRAFT_BYTES) throw new Error('Le brouillon dépasse 4 Mio.');
+    let value;
+    try { value = JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(await file.arrayBuffer())); } catch (_) { throw new Error('Ce brouillon JSON est illisible.'); }
+    if (!validDraft(value)) throw new Error('Ce fichier n’est pas un brouillon Cartéclat valide.');
+    if (state.cards.length && !window.confirm('Remplacer les cartes de cet atelier par ce brouillon ?')) return;
+    state.cards = value.cards; state.name = value.name; state.pages = value.pages;
+    state.mode = value.mode; state.index = value.index; state.file = null;
+    $('pdf').value = ''; $('selected-file').textContent = 'Aucun document sélectionné.';
+    setBusy(false); show('review');
+    message('Brouillon restauré. Tu peux reprendre tes modifications ou exporter les cartes.');
+  } catch (error) { message(error.message || 'Impossible de relire ce brouillon.',true); }
+  finally { input.value = ''; setBusy(false); }
+});
 async function download(format) {
   const cards = included();
   if (state.busy || issue(cards)) return;
   setBusy(true);
   try {
     const response = await post('/api/export', JSON.stringify({format, cards:cards.map(({question,answer,section}) => ({question,answer,section}))}), 'application/json');
-    const url = URL.createObjectURL(await response.blob());
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = format === 'anki' ? 'cartes.csv' : 'cartes.md';
-    document.body.append(link); link.click(); link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadBlob(await response.blob(), format === 'anki' ? 'cartes.csv' : 'cartes.md');
     message('Export préparé. Vérifie le fichier dans tes téléchargements.');
   } catch (error) { message(error.message || 'Impossible d’exporter les cartes.',true); }
   finally { setBusy(false); }

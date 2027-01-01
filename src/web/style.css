@@ -121,3 +121,11 @@ footer span{float:none;display:block}
 .skip-link:focus{top:12px}
 .sidebar button:focus-visible{outline-color:#f1ddff}
 .picker input::file-selector-button{min-height:44px}
+.top-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px}
+.top-actions button{font-size:13px}
+.topline{flex-wrap:wrap}
+.draft-picker{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.draft-picker p{margin:4px 0 8px}
+.draft-picker input{display:block;width:100%;max-width:100%;font-size:13px;color:var(--ink)}
+.draft-picker input::file-selector-button{min-height:44px;border:1px solid #cfc4da;background:#fff;border-radius:7px;padding:8px;font-weight:650;color:var(--accent);cursor:pointer}
+@media(max-width:670px){.top-actions{justify-content:flex-start}.topline{gap:8px}}

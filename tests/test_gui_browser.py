@@ -88,3 +88,83 @@ def test_real_browser_atelier(tmp_path):
                 browser.close()
     finally:
         server.shutdown();server.server_close();thread.join(timeout=3)
+
+
+@pytest.mark.skipif(not CHROMIUM or not Path(CHROMIUM).is_file(), reason='Set CARTECLAT_CHROMIUM to a working Chromium executable for optional visual QA')
+def test_local_draft_resume_without_pdf_or_network(tmp_path):
+    import json
+    api = pytest.importorskip('playwright.sync_api')
+    pdf = tmp_path / 'draft-source.pdf'
+    with fitz.open() as doc:
+        doc.new_page().insert_text((72,72), 'INTRODUCTION\nLa tension est une grandeur électrique.\nLe courant est un déplacement de charges.')
+        doc.save(pdf)
+    server = create_server(0)
+    thread = Thread(target=server.serve_forever,daemon=True);thread.start()
+    try:
+        with api.sync_playwright() as pw:
+            browser = pw.chromium.launch(executable_path=CHROMIUM,headless=True,args=['--no-sandbox'])
+            try:
+                page = browser.new_page(accept_downloads=True)
+                requests=[];errors=[]
+                page.on('request',lambda request: requests.append((request.method,request.url)))
+                page.on('pageerror',lambda error: errors.append(str(error)))
+                page.on('dialog',lambda dialog: dialog.accept())
+                page.goto(server.origin)
+                page.locator('#pdf').set_input_files(str(pdf))
+                page.locator('#generate').click();page.locator('#review').wait_for(state='visible')
+                page.locator('#question').fill('Carte conservée')
+                page.locator('#answer').fill('<img src="https://example.invalid/a">\nRéponse éditée')
+                page.locator('#next').click();page.locator('#skip').click()
+                posts_before = sum(method=='POST' for method,_ in requests)
+                requests_before_save = len(requests)
+                with page.expect_download() as downloaded: page.locator('#save-draft').click(timeout=1500)
+                draft = tmp_path/'brouillon.json';downloaded.value.save_as(draft)
+                assert len(requests)==requests_before_save
+                value=json.loads(draft.read_text(encoding='utf-8'))
+                assert value['format']=='carteclat-draft' and value['version']==1
+                assert set(value)=={'format','version','name','pages','mode','index','cards'}
+                assert value['index']==1 and value['cards'][1]['skipped'] is True
+                assert value['cards'][0]['answer'].endswith('Réponse éditée')
+                assert value['cards'][0]['page']==1
+                page.reload();page.wait_for_load_state('networkidle');page.locator('#import').wait_for(state='visible')
+                requests_before_resume=len(requests)
+                page.locator('#draft-file').set_input_files(str(draft));page.locator('#review').wait_for(state='visible')
+                assert 'Carte 2 sur' in page.locator('#card-position').inner_text()
+                assert page.locator('#skipped-label').is_visible()
+                assert page.locator('#document-name').inner_text()=='draft-source.pdf'
+                # Malformed, wrong schema, too-large, and extra fields never replace the restored work.
+                page.locator('nav button[data-screen="import"]').click()
+                invalid_drafts = [
+                    b'not-json',
+                    json.dumps({**value,'version':999}).encode(),
+                    json.dumps({**value,'pdf':'data'}).encode(),
+                    json.dumps({**value,'index':999}).encode(),
+                    json.dumps({**value,'index':0,'cards':[{'question':5}]}).encode(),
+                    json.dumps({**value,'index':0,'cards':[{**value['cards'][0],'page':999}]}).encode(),
+                    json.dumps({**value,'index':0,'cards':[{**value['cards'][0],'answer':'a'*20001}]}).encode(),
+                    json.dumps({**value,'name':'\ud800'}).encode(),
+                    json.dumps({**value,'name':'malformed_marker'}).encode().replace(b'malformed_marker',b'\xff'),
+                    b'x'*(4*1024*1024+1),
+                ]
+                for invalid in invalid_drafts:
+                    page.locator('#draft-file').set_input_files({'name':'invalide.json','mimeType':'application/json','buffer':invalid})
+                    page.locator('#error').wait_for(state='visible',timeout=3000)
+                    assert page.locator('#import').is_visible()
+                page.locator('nav button[data-screen="review"]').click()
+                assert page.locator('#skipped-label').is_visible()
+                page.locator('#previous').click()
+                assert page.locator('#answer').input_value().endswith('Réponse éditée')
+                assert sum(method=='POST' for method,_ in requests)==posts_before
+                assert len(requests)==requests_before_resume
+                page.locator('#prepare-export').click()
+                with page.expect_download() as downloaded: page.locator('#download-anki').click()
+                export=tmp_path/'restored.csv';downloaded.value.save_as(export)
+                with export.open(encoding='utf-8',newline='') as stream:
+                    for _ in range(3):stream.readline()
+                    rows=list(csv.reader(stream,delimiter=';'))
+                assert ['Carte conservée','<img src="https://example.invalid/a">\nRéponse éditée'] in rows
+                assert len(rows)==len(value['cards'])-1
+                assert all(url.startswith(server.origin+'/') for _,url in requests),requests
+                assert not errors,errors
+            finally: browser.close()
+    finally:server.shutdown();server.server_close();thread.join(timeout=3)

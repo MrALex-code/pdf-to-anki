@@ -8,11 +8,12 @@ import sys
 
 import pymupdf as fitz
 
-from .extractor import extract_sections
+from .extractor import extract_document_sections
 from .generator import generate_flashcards
 
 MAX_PAGES = 150
 MAX_TEXT_CHARS = 500_000
+MAX_RAW_TEXT_CHARS = 4_000_000  # Separate cap before removing margins/whitespace; CLI remains uncapped.
 MAX_CARDS = 500
 MAX_JSON_BYTES = 4 * 1024 * 1024
 MAX_QUESTION = 4000
@@ -28,7 +29,7 @@ def generate_document(path: Path, model: str | None = None) -> dict:
             pages = document.page_count
             if not 0 < pages <= MAX_PAGES:
                 raise ValueError(f"Le PDF doit contenir de 1 à {MAX_PAGES} pages.")
-        sections = extract_sections(path)
+            sections = extract_document_sections(document, MAX_RAW_TEXT_CHARS, MAX_TEXT_CHARS)
     except (fitz.FileDataError, fitz.EmptyFileError, OSError):
         raise ValueError("Ce fichier PDF est illisible ou endommagé.") from None
     if not sections:

@@ -111,7 +111,7 @@ def test_ollama_is_explicit_and_provenance_ambiguous(monkeypatch,tmp_path):
     from src import gui_worker
     path=tmp_path/'course.pdf'; path.write_bytes(pdf())
     from src.extractor import Section
-    monkeypatch.setattr(gui_worker,'extract_sections',lambda _: [Section('X','a',1),Section('X','b',2)])
+    monkeypatch.setattr(gui_worker,'extract_document_sections',lambda *_: [Section('X','a',1),Section('X','b',2)])
     def fake_generate(sections,model):
         assert model == 'qwen3:latest'
         return [Flashcard('Q','A','X')]
@@ -156,7 +156,7 @@ def test_text_limit_before_generation(monkeypatch,tmp_path):
     from src.extractor import Section
     path=tmp_path/'course.pdf';path.write_bytes(pdf())
     monkeypatch.setattr(gui_worker,'MAX_TEXT_CHARS',10)
-    monkeypatch.setattr(gui_worker,'extract_sections',lambda _: [Section('X','this is too long',1)])
+    monkeypatch.setattr(gui_worker,'extract_document_sections',lambda *_: [Section('X','this is too long',1)])
     monkeypatch.setattr(gui_worker,'generate_flashcards',lambda *_: pytest.fail('must not generate'))
     with pytest.raises(ValueError,match='trop de texte'):
         generate_document(path)

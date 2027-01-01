@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 import re
 from collections import Counter
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -77,7 +78,7 @@ def _is_heading(line: str) -> bool:
     )
 
 
-def _make_sections(pages: list[list[str]]) -> list[Section]:
+def _make_sections(pages: Iterable[list[str]]) -> list[Section]:
     """Split cleaned page lines into sections, preserving their start pages."""
     sections: list[Section] = []
     current_title = "Document"
@@ -127,19 +128,36 @@ def extract_sections(pdf_path: str | Path) -> list[Section]:
     on at least 60% of pages. Raises ``FileNotFoundError`` for missing paths
     and propagates errors reported by PyMuPDF for invalid or unreadable PDFs.
     """
-    path = Path(pdf_path)
-    with fitz.open(path) as document:
-        raw_pages = [page.get_text("text", sort=True).splitlines() for page in document]
+    with fitz.open(Path(pdf_path)) as document:
+        return extract_document_sections(document)
+
+
+def extract_document_sections(document: fitz.Document, max_raw_text_chars: int | None = None,
+                              max_retained_chars: int | None = None) -> list[Section]:
+    """Use an already-open PDF; optionally stop before retaining excess raw text."""
+    raw_pages = []
+    raw_chars = retained_chars = 0
+    for page in document:
+        text = page.get_text("text", sort=True)
+        raw_chars += len(text)
+        if max_raw_text_chars is not None and raw_chars > max_raw_text_chars:
+            raise ValueError("Ce PDF contient trop de texte brut. Découpe-le en chapitres.")
+        lines = text.splitlines()
+        if max_retained_chars is not None:
+            # Margin cleanup can only remove the first/last three visible
+            # lines. Interior non-space characters necessarily survive.
+            visible = [line for line in map(str.strip, lines) if line]
+            retained_chars += sum(map(len, visible[3:-3]))
+            if retained_chars > max_retained_chars:
+                raise ValueError("Ce document contient trop de texte. Découpe-le en chapitres.")
+        raw_pages.append(lines)
 
     repeated = _repeated_margin_lines(raw_pages)
-    cleaned_pages: list[list[str]] = []
-    for lines in raw_pages:
-        margins = _margin_indices(lines)
-        cleaned_pages.append(
-            [
-                line
-                for index, line in enumerate(lines)
-                if index not in margins or _normalize_line(line) not in repeated
-            ]
-        )
-    return _make_sections(cleaned_pages)
+
+    def cleaned_pages():
+        for lines in raw_pages:
+            margins = _margin_indices(lines)
+            yield [line for index, line in enumerate(lines)
+                   if index not in margins or _normalize_line(line) not in repeated]
+
+    return _make_sections(cleaned_pages())

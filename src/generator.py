@@ -22,10 +22,12 @@ class Flashcard:
     section: str = ""
 
 
+_DEFINITION_VERBS = (r"est définie? comme|se définit comme|désigne|signifie|"
+                     r"correspond à|consiste en|est|is|are|means|refers to")
+_DEFINITION_MARKER = re.compile(rf"\s+(?:{_DEFINITION_VERBS})\s+", re.IGNORECASE)
 _DEFINITION = re.compile(
     r"(?P<term>[^.!?:\n]{2,80}?)\s+"
-    r"(?P<verb>est définie? comme|se définit comme|désigne|signifie|"
-    r"correspond à|consiste en|est|is|are|means|refers to)\s+"
+    rf"(?P<verb>{_DEFINITION_VERBS})\s+"
     r"(?P<meaning>[^.!?\n]{8,}(?:[.!?]|$))",
     re.IGNORECASE,
 )
@@ -56,14 +58,17 @@ def _offline_cards(sections: Sequence[Section]) -> list[Flashcard]:
             add(f"Que faut-il retenir sur « {section.title} » ?", body, section.title)
 
         for sentence in _SENTENCE_SPLIT.split(body):
-            for pattern in (_DEFINITION, _COLON_DEFINITION):
-                match = pattern.search(sentence.strip())
-                if match:
-                    term = _clean(match.group("term")).strip(" -")
-                    meaning = _clean(match.group("meaning"))
-                    if term and meaning:
-                        add(f"Que signifie « {term} » ?", meaning, section.title)
-                    break
+            sentence = sentence.strip()
+            # Required marker prechecks avoid unanchored regex retries at every
+            # character of ordinary prose, without changing either grammar.
+            match = _DEFINITION.search(sentence) if _DEFINITION_MARKER.search(sentence) else None
+            if match is None and ":" in sentence:
+                match = _COLON_DEFINITION.search(sentence)
+            if match:
+                term = _clean(match.group("term")).strip(" -")
+                meaning = _clean(match.group("meaning"))
+                if term and meaning:
+                    add(f"Que signifie « {term} » ?", meaning, section.title)
 
         bullet_items: list[str] = []
 

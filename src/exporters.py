@@ -40,7 +40,9 @@ def export_markdown(cards: Sequence[Flashcard], output_path: str | Path) -> None
             (
                 f"### {index}. {_markdown_text(card.question)}",
                 "",
-                f"**Réponse :** {_markdown_text(card.answer)}",
+                "**Réponse :**",
+                "",
+                _markdown_text(card.answer),
                 "",
             )
         )

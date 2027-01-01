@@ -21,14 +21,16 @@ class Section:
 
 
 _WHITESPACE = re.compile(r"\s+")
-_DIGITS = re.compile(r"\d+")
+_PAGE_NUMBER = re.compile(r"\bpages?\s+\d+(?:\s*(?:/|sur|of)\s*\d+)?$")
 _NUMBERED_HEADING = re.compile(r"^\d+(?:\.\d+)*[.)]?\s+\S")
 _BULLET = re.compile(r"^(?:[-*•▪◦]|\d+[.)])\s+")
 
 
 def _normalize_line(line: str) -> str:
     """Normalize a line for matching headers that contain varying page numbers."""
-    return _DIGITS.sub("#", _WHITESPACE.sub(" ", line).strip()).casefold()
+    normalized = _WHITESPACE.sub(" ", line).strip().casefold()
+    # Only explicit page labels are variable; digits may be substantive facts.
+    return _PAGE_NUMBER.sub("page #", normalized)
 
 
 def _margin_indices(lines: list[str]) -> set[int]:
@@ -102,6 +104,8 @@ def _make_sections(pages: list[list[str]]) -> list[Section]:
                 current_page = page_number
                 has_heading = True
             else:
+                if not has_heading and not current_lines:
+                    current_page = page_number
                 current_lines.append(line)
 
     if has_heading and not current_lines:

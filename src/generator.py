@@ -43,7 +43,8 @@ def _offline_cards(sections: Sequence[Section]) -> list[Flashcard]:
     seen: set[tuple[str, str]] = set()
 
     def add(question: str, answer: str, section: str) -> None:
-        question, answer = _clean(question), _clean(answer)
+        question = _clean(question)
+        answer = "\n".join(_clean(line) for line in answer.splitlines()).strip()
         key = (question.casefold(), answer.casefold())
         if question and answer and key not in seen:
             seen.add(key)

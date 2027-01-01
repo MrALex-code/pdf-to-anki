@@ -27,7 +27,16 @@ section. Les PDF
 
 ## Installation et lancement
 
-Python 3.10 ou plus récent est requis. Depuis le dossier du dépôt :
+### Démarrer en une étape
+
+Télécharge et décompresse le dépôt, avec Python 3.10 ou plus récent déjà installé.
+
+- **Windows :** double-clique sur `Lancer_Carteclat.cmd`.
+- **macOS / Linux :** ouvre le dossier dans un terminal et lance `python3 launch.py`.
+
+Au premier lancement, le script demande ton accord avant de créer `.venv` et d’installer les dépendances gratuites. Ensuite, il ouvre Cartéclat sans réinstaller les dépendances tant que leur configuration n’a pas changé. Aucun PDF ni modèle IA n’est traité au démarrage. Si une dépendance est cassée, lance `python launch.py --repair` (ou `python3` sur macOS/Linux) pour proposer une réinstallation ; `--setup-only` prépare sans ouvrir l’application.
+
+Le lancement manuel d’origine reste disponible pour les utilisateurs avancés :
 
 **Windows (PowerShell)**
 

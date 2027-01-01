@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Cartéclat">
+  <rect width="48" height="48" rx="12" fill="#dccbf9"/>
+  <path d="M10 13h20a3 3 0 0 1 3 3v21H13a3 3 0 0 1-3-3z" fill="#9d79db" stroke="#34294e" stroke-width="2"/>
+  <rect x="16" y="10" width="21" height="27" rx="3" fill="#fdf9f2" stroke="#34294e" stroke-width="2.3" transform="rotate(10 26 23)"/>
+  <path d="M25 14v9m-4.5-4.5h9M23 27h9M23 31h6" stroke="#5934a2" stroke-width="2.1" stroke-linecap="round"/>
+</svg>

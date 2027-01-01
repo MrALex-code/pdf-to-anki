@@ -1,0 +1,86 @@
+{
+  "python": "3.12.16",
+  "pymupdf": "1.28.2",
+  "runs": 5,
+  "fixtures": {
+    "accepted": {
+      "bytes": 24786,
+      "median_seconds": 4.4710745320044225,
+      "median_peak_rss_kib": 61776,
+      "samples": [
+        {
+          "status": "ok",
+          "cards": 25,
+          "sha256": "c227c352f011f287e3740e067ba99ade8d45654e73df4b844fe58c94cfe26d31",
+          "seconds": 6.183296311995946,
+          "peak_rss_kib": 60676
+        },
+        {
+          "status": "ok",
+          "cards": 25,
+          "sha256": "c227c352f011f287e3740e067ba99ade8d45654e73df4b844fe58c94cfe26d31",
+          "seconds": 6.107770144000824,
+          "peak_rss_kib": 61288
+        },
+        {
+          "status": "ok",
+          "cards": 25,
+          "sha256": "c227c352f011f287e3740e067ba99ade8d45654e73df4b844fe58c94cfe26d31",
+          "seconds": 4.4710745320044225,
+          "peak_rss_kib": 61848
+        },
+        {
+          "status": "ok",
+          "cards": 25,
+          "sha256": "c227c352f011f287e3740e067ba99ade8d45654e73df4b844fe58c94cfe26d31",
+          "seconds": 4.207347914998536,
+          "peak_rss_kib": 61776
+        },
+        {
+          "status": "ok",
+          "cards": 25,
+          "sha256": "c227c352f011f287e3740e067ba99ade8d45654e73df4b844fe58c94cfe26d31",
+          "seconds": 3.9322876959995483,
+          "peak_rss_kib": 61784
+        }
+      ]
+    },
+    "oversize": {
+      "bytes": 147240,
+      "median_seconds": 20.677084348004428,
+      "median_peak_rss_kib": 64720,
+      "samples": [
+        {
+          "status": "rejected",
+          "error": "Ce document contient trop de texte. Découpe-le en chapitres.",
+          "seconds": 20.677084348004428,
+          "peak_rss_kib": 64652
+        },
+        {
+          "status": "rejected",
+          "error": "Ce document contient trop de texte. Découpe-le en chapitres.",
+          "seconds": 17.353816495997307,
+          "peak_rss_kib": 64720
+        },
+        {
+          "status": "rejected",
+          "error": "Ce document contient trop de texte. Découpe-le en chapitres.",
+          "seconds": 23.45349150399852,
+          "peak_rss_kib": 65048
+        },
+        {
+          "status": "rejected",
+          "error": "Ce document contient trop de texte. Découpe-le en chapitres.",
+          "seconds": 21.05509192500176,
+          "peak_rss_kib": 64764
+        },
+        {
+          "status": "rejected",
+          "error": "Ce document contient trop de texte. Découpe-le en chapitres.",
+          "seconds": 18.803615991004335,
+          "peak_rss_kib": 64648
+        }
+      ]
+    }
+  }
+}

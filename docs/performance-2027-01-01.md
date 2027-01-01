@@ -35,3 +35,7 @@ python benchmarks/generator_text.py /chemin/candidat
 ```
 
 Les tests fonctionnels sont plus stables qu'un seuil chronométrique partagé ; ils vérifient notamment l'ouverture unique, le refus avant lecture des pages restantes, l'équivalence des faits/marges, et les marqueurs indispensables. Les mesures de ce document ne sont pas un SLA. Pour le brouillon, le test navigateur réel demande un exécutable Chromium via `CARTECLAT_CHROMIUM` et Playwright installé dans l'environnement de test (pas une dépendance d'exécution de Cartéclat).
+
+## Vérification finale et lancement simplifié
+
+La suite complète de la version avec le lanceur passe 56 tests sous Linux (Chromium réel activé), incluant cinq tests isolés de consentement, absence de réinstallation, manifeste changé, marqueur endommagé et échec/réparation. Installation dans un environnement neuf testée, puis deuxième préparation sans nouvelle installation et ouverture du serveur local. La configuration setuptools déclare explicitement le sous-ensemble `web` : la wheel vérifiée contient les quatre ressources, y compris le nouveau code de brouillon, sans l'avertissement de paquet ignoré. Une installation de cette wheel dans un environnement de test a servi l'interface et le script depuis un dossier sans rapport avec le projet. Les commandes historiques restent intactes. Le fichier `.cmd` est fourni pour Windows ; il n'a pas été exécuté dans Windows natif durant cette validation. Aucun exécutable autonome publié.

@@ -1,10 +1,13 @@
-# pdf-to-anki
+# Cartéclat · PDF to Anki
 
-`pdf-to-anki` est un outil CLI open source qui transforme le texte de vos PDF
-de cours en fiches de révision importables dans Anki (CSV) ou lisibles dans
-Obsidian et Notion (Markdown).
+![Cartéclat : du cours aux cartes](docs/assets/carteclat-banner.svg)
+
+Cartéclat transforme localement le texte de vos PDF de cours en fiches de révision importables dans Anki (CSV) ou lisibles dans Obsidian et Notion (Markdown). Le moteur et la commande historique `pdf-to-anki` restent disponibles. Aucun compte, abonnement ou API payante.
 
 ## Fonctionnalités
+
+- Atelier graphique en français : choix du PDF, génération, aperçu modifiable, cartes à ignorer/supprimer et alertes de rectos identiques.
+- Export depuis le navigateur, sans écrasement du PDF.
 
 - Extraction du texte avec PyMuPDF et suppression des en-têtes/pieds de page
   répétés.
@@ -21,15 +24,34 @@ local, sans proxy ni redirection, avec une limite de réponse de 8 Mio par
 section. Les PDF
 > constitués uniquement d'images nécessitent une reconnaissance OCR préalable.
 
-## Installation
+## Installation et lancement
 
-Python 3.10 ou plus récent est requis.
+Python 3.10 ou plus récent est requis. Depuis le dossier du dépôt :
+
+**Windows (PowerShell)**
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install .
+.\.venv\Scripts\carteclat.exe
+```
+
+**macOS / Linux**
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate  # Windows : .venv\Scripts\activate
-python -m pip install .
+python3 -m venv .venv
+.venv/bin/python -m pip install .
+.venv/bin/carteclat
 ```
+
+Le navigateur s'ouvre automatiquement sur une adresse `http://127.0.0.1:PORT`, unique pour cette exécution. Si nécessaire, utilise `carteclat --no-browser` (avec le chemin de la commande ci-dessus) et ouvre l'adresse affichée manuellement. Arrête le serveur avec Ctrl+C dans le terminal. Cette application est uniquement prévue pour une utilisation locale ; ne l'expose pas sur le réseau.
+
+1. Choisis un PDF via le sélecteur. Aucun traitement ne démarre avant **Générer les cartes**.
+2. Garde le mode **Hors ligne** par défaut ou choisis un modèle Ollama installé localement. Pas de téléchargement automatique ; n'utilise pas de modèle cloud. Cartéclat contacte uniquement ton serveur Ollama local, mais ne peut pas certifier sa configuration interne : vérifie que le modèle lui-même tourne localement avant de traiter tes cours. Les noms explicitement cloud sont refusés.
+3. Modifie les questions/réponses, ignore ou supprime celles qui ne conviennent pas. Les références indiquent seulement la page de début d'une section identifiable, pas la localisation exacte de chaque réponse.
+4. Export en CSV ou Markdown vers le dossier de téléchargement du navigateur. Les cartes ignorées ne sont pas incluses. Les rectos identiques ou champs vides doivent être corrigés avant export.
+
+Les fichiers PDF sont temporaires et supprimés après le traitement ; les cartes éditées restent en mémoire dans l'onglet (pas de sauvegarde automatique). Fermer/recharger la page perd les modifications non exportées. Limites de l'atelier : 20 Mio, 150 pages, 500 000 caractères extraits et 500 cartes ; une génération hors ligne est limitée à 35 secondes, Ollama à 180 secondes. Découpe les documents volumineux. Les PDF chiffrés ou uniquement constitués d'images doivent être déverrouillés ou traités par OCR au préalable. OCR intégré, traitement par lots, export APKG et installateur autonome ne font pas partie de cette version.
 
 Pour exécuter sans installer le point d'entrée :
 

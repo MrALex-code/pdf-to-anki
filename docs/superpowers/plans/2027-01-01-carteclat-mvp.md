@@ -26,12 +26,15 @@
 
 ## Task 1 — backend and local security
 Files: `src/gui.py` (HTTP + launcher), `src/gui_worker.py` (bounded processing), `tests/test_gui.py`.
-- [ ] RED: real HTTP tests for `create_server(port=0)`, GET `/api/session`, POST `/api/generate` raw PDF and `/api/export` JSON; wrong Host/Origin/token/type/size/invalid/encrypted/empty PDF, safe CSV/Markdown; worker provenance and Ollama with mocked generator.
-- [ ] GREEN: implement fixed routes, strict headers and bounded handlers, subprocess worker using existing functions and tmp files. Error payload `{error: str}`; generate result `{pages, cards:[{question,answer,section,page}], mode}`; export `{format:"anki"|"md",cards:[...]}` returns attachment.
-- [ ] Run targeted and historical tests; review and commit.
+- [x] RED: real HTTP tests for `create_server(port=0)`, GET `/api/session`, POST `/api/generate` raw PDF and `/api/export` JSON; wrong Host/Origin/token/type/size/invalid/encrypted/empty PDF, safe CSV/Markdown; worker provenance and Ollama with mocked generator.
+- [x] GREEN: implement fixed routes, strict headers and bounded handlers, subprocess worker using existing functions and tmp files. Error payload `{error: str}`; generate result `{pages, cards:[{question,answer,section,page}], mode}`; export `{format:"anki"|"md",cards:[...]}` returns attachment.
+- [x] Run targeted and historical tests; review and commit.
 
 ## Task 2 — UI and package
 Files: `src/web/index.html`, `style.css`, `app.js`, `logo.svg`, `pyproject.toml`, `tests/test_gui.py`, `README.md`.
-- [ ] RED: GET static HTML asset routes, CSP, script and chart-free local UI, package CLI new `carteclat` command with `--help` and `--no-browser`.
-- [ ] Implement accessible responsive importer, card preview and export; fixed data routes; DOM text/value only, never raw markup; duplicate warnings after edits, skip/delete, mask answer, keyboard and focus, safe downloads, no local storage.
-- [ ] Add package assets, document Windows/mac/Linux installation and limitations. Verify JS syntax and real browser if available, wheel installation and CLI, real HTTP integration. Commit.
+- [x] RED: GET static HTML asset routes, CSP, script and chart-free local UI, package CLI new `carteclat` command with `--help` and `--no-browser`.
+- [x] Implement accessible responsive importer, card preview and export; fixed data routes; DOM text/value only, never raw markup; duplicate warnings after edits, skip/delete, mask answer, keyboard and focus, safe downloads, no local storage.
+- [x] Add package assets, document Windows/mac/Linux installation and limitations. Verify JS syntax and real browser if available, wheel installation and CLI, real HTTP integration. Commit.
+
+## Verification
+43 passed with the optional real Chromium test enabled on Python 3.12 and PyMuPDF 1.28.2, including 22 historical tests, 20 HTTP/worker acceptance tests, one actual browser workflow. System Chromium wrapper failed and Playwright CDN was unavailable; a disposable registry-provided Chromium binary passed. Browser tested at 320/390/768/1024/1440 px, keyboard focus with pagination/deletion, actual text editing/skip/export, no external browser requests. CLI and packaged GUI launch/asset smoke succeeded. No real Ollama model or native Anki GUI exercised.

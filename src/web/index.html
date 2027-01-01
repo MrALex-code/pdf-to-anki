@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cartéclat · Du cours aux cartes</title>
+  <link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Aller au contenu</a>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="logo"><img src="/logo.svg" width="48" height="48" alt=""><div>Cartéclat<small>Du cours aux cartes</small></div></div>
+      <nav aria-label="Atelier"><p class="caps">Atelier</p>
+        <button data-screen="import" aria-current="step"><span class="nav-icon" aria-hidden="true">01</span> Importer un PDF</button>
+        <button data-screen="review" disabled><span class="nav-icon" aria-hidden="true">02</span> Aperçu des cartes</button>
+        <button data-screen="export" disabled><span class="nav-icon" aria-hidden="true">03</span> Export Anki</button>
+      </nav>
+      <div class="privacy"><strong>Tes cours restent chez toi.</strong><p>Traitement local · Sans compte.<br>Ollama facultatif.</p></div>
+    </aside>
+    <main id="main" tabindex="-1">
+      <header class="topline"><span>Cartéclat / Nouvel atelier</span><span class="status-pill">Atelier local</span></header>
+      <div class="hero"><p class="caps accent">Ton atelier de révision</p><h1>Du PDF au déclic.</h1><p>Transforme tes notes en cartes, vérifie-les, puis importe-les dans Anki.</p></div>
+      <ol class="steps" aria-label="Étapes"><li data-step="import" aria-current="step"><span>1</span> PDF</li><li data-step="review"><span>2</span> Aperçu</li><li data-step="export"><span>3</span> Export</li></ol>
+      <p id="status" role="status" class="notice" hidden></p><p id="error" role="alert" class="notice error" hidden></p>
+      <section id="import" class="screen" aria-labelledby="import-title">
+        <div class="columns import-columns">
+          <article class="panel"><div class="panel-heading"><h2 id="import-title" tabindex="-1">Importer ton cours</h2><span class="tag">PDF</span></div>
+            <div class="picker"><div class="document-icon" aria-hidden="true">PDF</div><strong>Choisis un fichier PDF</strong><p>20 Mio maximum · 150 pages</p><label for="pdf" class="sr-only">Choisir un fichier PDF</label><input id="pdf" type="file" accept="application/pdf,.pdf"></div>
+            <p id="selected-file" class="file-name muted">Aucun document sélectionné.</p>
+            <button type="button" class="primary" id="generate" disabled>Générer les cartes <span aria-hidden="true">→</span></button>
+          </article>
+          <article class="panel"><div class="panel-heading"><h2>Mode de génération</h2></div>
+            <fieldset><legend class="sr-only">Choisir le mode de génération</legend><label class="mode"><input type="radio" name="mode" value="offline" checked><span><strong>Hors ligne</strong><small>Rapide, sans IA et sans connexion externe.</small></span></label><label class="mode"><input type="radio" name="mode" value="ollama"><span><strong>Ollama local</strong><small>Modèle déjà installé sur ton ordinateur.</small></span></label></fieldset>
+            <div id="model-field" hidden><label for="model">Nom du modèle local</label><input type="text" id="model" placeholder="Ex. qwen3:latest" maxlength="100" autocomplete="off"><small>Pas de téléchargement de modèle. Vérifie que le modèle s'exécute réellement en local : un serveur Ollama configuré pour le cloud peut relayer les données.</small></div>
+            <div class="notice">Les cartes sont des brouillons de révision : relis-les avant l'import. Un PDF composé d'images nécessite un OCR local préalable.</div>
+          </article>
+        </div>
+      </section>
+      <section id="review" class="screen" hidden aria-labelledby="review-title">
+        <div class="columns review-columns">
+          <article class="panel"><div class="panel-heading"><h2>Cours importé</h2><span class="tag">Local</span></div><div class="docline"><div class="document-icon" aria-hidden="true">PDF</div><div><h3 id="document-name"></h3><p id="document-meta" class="muted"></p></div></div>
+            <dl class="facts"><div><dt>Génération locale</dt><dd id="generation-mode"></dd></div><div><dt>Cartes à exporter</dt><dd id="included-count"></dd></div><div><dt>Cartes ignorées</dt><dd id="skipped-count"></dd></div></dl>
+            <p class="notice" id="duplicate-warning" hidden></p><p class="notice">Les cartes sont à vérifier. La page indiquée correspond au début de la section, pas à l'emplacement exact de la réponse.</p><button class="secondary" data-screen="import">Changer de PDF</button>
+          </article>
+          <article class="panel"><div class="panel-heading"><h2 id="review-title" tabindex="-1">Relire les cartes</h2><span class="tag">À vérifier</span></div>
+            <div id="empty-review" class="notice" tabindex="-1" hidden>Aucune carte restante. Génère à nouveau les cartes depuis ton PDF.</div>
+            <div id="editor"><div class="card-preview"><span id="page-reference" class="caps accent"></span><label for="question" class="caps accent">Recto · Question</label><textarea id="question" rows="3" maxlength="4000"></textarea><div id="answer-panel"><label for="answer" class="caps accent">Verso · Réponse</label><textarea id="answer" rows="6" maxlength="20000"></textarea></div><p id="skipped-label" class="notice" hidden>Cette carte ne sera pas exportée.</p></div>
+            <div class="pagination"><button id="previous" class="secondary" aria-label="Carte précédente">←</button><span id="card-position" aria-live="polite"></span><button id="next" class="secondary" aria-label="Carte suivante">→</button></div><div class="row controls"><button id="toggle-answer" class="ghost" aria-expanded="true" aria-controls="answer-panel">Masquer la réponse</button><button id="skip" class="secondary" aria-pressed="false">Ignorer</button><button id="delete" class="secondary danger">Supprimer</button></div></div>
+            <div class="splitfooter"><button class="primary" data-screen="export" id="prepare-export">Préparer l’export →</button></div>
+          </article>
+        </div>
+      </section>
+      <section id="export" class="screen" hidden aria-labelledby="export-title">
+        <div class="columns"><article class="panel"><div class="panel-heading"><h2 id="export-title" tabindex="-1">Tes cartes sont prêtes</h2><span class="tag">Export</span></div><p id="export-count" class="muted"></p>
+          <p id="export-warning" class="notice error" hidden></p><div class="export-actions"><button id="download-anki" class="primary">Télécharger pour Anki (.csv) ↓</button><button id="download-md" class="secondary">Télécharger Markdown (.md) ↓</button></div><button data-screen="review" class="ghost">← Revenir aux cartes</button>
+        </article><article class="panel"><h2>Importer dans Anki</h2><ol class="instructions"><li>Crée ou choisis un paquet propre à ce cours.</li><li>Importe le CSV et vérifie les champs recto et verso. L'export est en texte, sans HTML.</li><li>Pour les notes existantes, préfère les préserver et choisis la correspondance par type de note <strong>et paquet</strong>.</li></ol><div class="notice">Des rectos identiques peuvent écraser des cartes existantes selon le réglage choisi. Aucun import automatique n'est exécuté.</div></article></div>
+      </section>
+      <footer>Cartéclat · Atelier de révision local. Le PDF temporaire est supprimé après traitement. <span>Les cartes restent dans cet onglet jusqu’à sa fermeture.</span></footer>
+    </main>
+  </div>
+</body>
+</html>

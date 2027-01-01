@@ -14,12 +14,16 @@ dependencies = ["PyMuPDF>=1.26.7,<2"]
 
 [project.scripts]
 pdf-to-anki = "pdf_to_anki.cli:main"
+carteclat = "pdf_to_anki.gui:main"
 
 [tool.setuptools]
 packages = ["pdf_to_anki"]
 
 [tool.setuptools.package-dir]
 pdf_to_anki = "src"
+
+[tool.setuptools.package-data]
+pdf_to_anki = ["web/*.html", "web/*.css", "web/*.js", "web/*.svg"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -5,9 +5,10 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass
+from http.client import HTTPException
 from typing import Sequence
 from urllib.error import URLError
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 from .extractor import Section
 
@@ -42,7 +43,8 @@ def _offline_cards(sections: Sequence[Section]) -> list[Flashcard]:
     seen: set[tuple[str, str]] = set()
 
     def add(question: str, answer: str, section: str) -> None:
-        question, answer = _clean(question), _clean(answer)
+        question = _clean(question)
+        answer = "\n".join(_clean(line) for line in answer.splitlines()).strip()
         key = (question.casefold(), answer.casefold())
         if question and answer and key not in seen:
             seen.add(key)
@@ -85,7 +87,17 @@ def _offline_cards(sections: Sequence[Section]) -> list[Flashcard]:
     return cards
 
 
+class _NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+_MAX_OLLAMA_RESPONSE_BYTES = 8 * 1024 * 1024
+
+
 def _ollama_cards(sections: Sequence[Section], model: str) -> list[Flashcard]:
+    # The PDF content is only meant for the local model, never a proxy or redirect.
+    opener = build_opener(ProxyHandler({}), _NoRedirect())
     cards: list[Flashcard] = []
     for section in sections:
         prompt = (
@@ -104,9 +116,12 @@ def _ollama_cards(sections: Sequence[Section], model: str) -> list[Flashcard]:
             method="POST",
         )
         try:
-            with urlopen(request, timeout=120) as response:
-                payload = json.loads(response.read().decode("utf-8"))
-        except (URLError, TimeoutError, json.JSONDecodeError) as error:
+            with opener.open(request, timeout=120) as response:
+                body = response.read(_MAX_OLLAMA_RESPONSE_BYTES + 1)
+                if len(body) > _MAX_OLLAMA_RESPONSE_BYTES:
+                    raise RuntimeError("Réponse Ollama trop volumineuse (8 Mio maximum).")
+                payload = json.loads(body.decode("utf-8"))
+        except (URLError, TimeoutError, UnicodeError, json.JSONDecodeError, HTTPException) as error:
             raise RuntimeError(f"Impossible de contacter Ollama ({model}) : {error}") from error
 
         try:
